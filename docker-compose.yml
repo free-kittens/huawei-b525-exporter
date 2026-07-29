@@ -1,0 +1,12 @@
+services:
+  huawei-b525-exporter:
+    build: .
+    platform: linux/arm64
+    container_name: huawei-b525-exporter
+    restart: unless-stopped
+    ports:
+      - "9101:9101"
+    environment:
+      - ROUTER_URL=http://192.168.0.1
+      - LISTEN_ADDR=:9101
+      - SCRAPE_TIMEOUT=5s
