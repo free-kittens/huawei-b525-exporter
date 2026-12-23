@@ -1,80 +1,143 @@
-# Huawei B525 Prometheus Exporter
+# Huawei B525 Prometheus exporter
 
-Prometheus exporter for Huawei B525s-23a routers.
+Reads signal and traffic values from a Huawei B525 4G router and exposes them as
+Prometheus metrics: signal strength and quality, the band and cell in use, and
+how much has been uploaded and downloaded. It asks the router's web API each
+time Prometheus scrapes it, so the values are never older than the scrape.
 
-It polls:
-- `/api/device/signal`
-- `/api/monitoring/traffic-statistics`
-
-and exposes parsed metrics at `/metrics` on port `9101` by default.
+It's tested with a B525s-23a. Other Huawei LTE routers with the same API may
+work, but I haven't tried any. The router and the rest of the network it sits
+in are in [Minimalist Home Wifi Project](https://mahoney.nu/blog/home_wifi/).
 
 ## Metrics
 
-Main metric families:
-- `huawei_b525_signal_value{metric="..."}`
-- `huawei_b525_traffic_value{metric="..."}`
-- `huawei_b525_router_info{cell_id="...",transmode="...",enodeb_id="...",band="...",plmn="..."} 1`
-- `huawei_b525_exporter_scrape_error` (0 or 1)
+Signal values from `/api/device/signal` are one metric with a `metric` label,
+such as `huawei_b525_signal_value{metric="rsrp_dbm"}`:
 
-## Configuration
+| `metric` | What it is |
+| --- | --- |
+| `rsrp_dbm`, `rsrq_db`, `rssi_dbm`, `sinr_db` | signal strength and quality |
+| `band`, `earfcn_dl`, `earfcn_ul`, `lte_dl_freq`, `lte_ul_freq` | the band and channel in use |
+| `dl_bandwidth_mhz`, `ul_bandwidth_mhz` | channel width |
+| `pci`, `tac` | physical cell ID and tracking area code |
+| `mode`, `rrc_status`, `ims` | the router's own status codes |
+| `txpower_<channel>_dbm` | transmit power per channel, such as `txpower_ppusch_dbm` |
+| `dl_mcs_<carrier>`, `ul_mcs_<carrier>` | modulation and coding scheme per carrier |
 
-Environment variables:
-- `ROUTER_URL` (default: `http://192.168.0.1`)
-- `LISTEN_ADDR` (default: `:9101`)
-- `SCRAPE_TIMEOUT` (default: `5s`)
+Traffic values from `/api/monitoring/traffic-statistics` work the same way, as
+`huawei_b525_traffic_value{metric="..."}`:
 
-## Run Locally
+| `metric` | What it is |
+| --- | --- |
+| `current_download_bytes`, `current_upload_bytes` | since the current connection started |
+| `current_download_rate_bytes_per_second`, `current_upload_rate_bytes_per_second` | current speed |
+| `total_download_bytes`, `total_upload_bytes` | the router's running totals |
+| `current_connect_time_seconds`, `total_connect_time_seconds` | time connected |
+| `show_traffic` | a flag the router reports |
 
-```bash
-go run .
+And two more:
+
+| Metric | What it is |
+| --- | --- |
+| `huawei_b525_router_info` | always 1, with the labels `cell_id`, `enodeb_id`, `band`, `plmn` and `transmode` |
+| `huawei_b525_exporter_scrape_error` | 1 when the router couldn't be read, otherwise 0 |
+
+A value the router leaves empty is left out rather than reported as 0. If one
+of the two API calls fails, the values from the other are still there and
+`scrape_error` is 1.
+
+## Settings
+
+| Variable | Default | What it is |
+| --- | --- | --- |
+| `ROUTER_URL` | `http://192.168.0.1` | the router's address |
+| `LISTEN_ADDR` | `:9101` | address and port for `/metrics` |
+| `SCRAPE_TIMEOUT` | `5s` | how long to wait for each API call, as a Go duration |
+
+Before version 1.0.2, `ROUTER_URL` was ignored and the exporter always used
+`http://192.168.0.1`.
+
+The router answers these two API calls without a login. Each scrape makes both
+calls, so keep `SCRAPE_TIMEOUT` well below half of Prometheus's
+`scrape_timeout`.
+
+## Running it
+
+Images for `linux/arm64`, such as a Raspberry Pi with a 64-bit OS, are
+published to `ghcr.io/free-kittens/huawei-b525-exporter`. Each release has its
+own tag, such as `1.0.1`, and `latest` follows the newest.
+
+With Docker Compose:
+
+```yaml
+services:
+  huawei-b525-exporter:
+    image: ghcr.io/free-kittens/huawei-b525-exporter:1.0.1
+    container_name: huawei-b525-exporter
+    ports:
+      - "9101:9101"
+    environment:
+      ROUTER_URL: http://192.168.0.1
+    restart: unless-stopped
 ```
 
-Then test:
+Or with plain Docker:
 
 ```bash
-curl http://localhost:9101/metrics
-curl http://localhost:9101/healthz
-```
-
-## Run With Docker
-
-Build and run:
-
-```bash
-docker build -t huawei-b525-exporter .
-docker run --rm -p 9101:9101 \
+docker run -d --name huawei-b525-exporter -p 9101:9101 \
   -e ROUTER_URL=http://192.168.0.1 \
-  huawei-b525-exporter
+  ghcr.io/free-kittens/huawei-b525-exporter:1.0.1
 ```
 
-For Raspberry Pi aarch64 (64-bit OS), force an arm64 build:
+Then check `http://<host>:9101/metrics`. `/healthz` answers 200 as long as the
+exporter runs, whether or not it can reach the router.
 
-```bash
-docker build --platform linux/arm64 -t huawei-b525-exporter .
-docker run --rm -p 9101:9101 \
-  -e ROUTER_URL=http://192.168.0.1 \
-  huawei-b525-exporter
-```
-
-Or with compose:
-
-```bash
-docker compose up -d --build
-```
-
-The included compose file sets `platform: linux/arm64` for Raspberry Pi aarch64.
-
-If you see `exec /huawei-b525-exporter: exec format error`, the image architecture does not match the host architecture. Rebuild on the Pi with `--platform linux/arm64`.
-
-## Prometheus Scrape Config
+### Prometheus
 
 ```yaml
 scrape_configs:
   - job_name: huawei_b525
-    metrics_path: /metrics
     static_configs:
-      - targets:
-          - exporter-host-or-ip:9101
+      - targets: ["<exporter-host>:9101"]
 ```
 
-If Prometheus runs in Docker and cannot reach your host exporter, use the host LAN IP or `host.docker.internal` where available.
+If Prometheus runs in Docker on the same host, use the host's address rather
+than `localhost`.
+
+## Known limits
+
+- **The info metric says where you are.** `cell_id`, `enodeb_id` and `plmn`
+  identify the mast the router uses, and public cell maps can turn them into a
+  rough location. Keep the exporter and your Prometheus data private if that
+  matters to you.
+- **Not everything is a number.** The router reports some values as text, such
+  as the transmission mode, and those only show up as labels on
+  `huawei_b525_router_info`.
+- **4G only.** The B525 has no 5G, and values the API has for older networks,
+  such as `rscp` and `ecio`, are read but not exposed.
+- **ARM only.** There's no image for regular PCs (`amd64`) yet.
+
+## Development
+
+Needs Go 1.26 or newer.
+
+```bash
+go run .                              # talks to http://192.168.0.1
+ROUTER_URL=http://10.0.0.1 go run .   # or another address
+```
+
+Pull requests run gofmt, `go vet`, the tests and a `go mod tidy` check, and
+build and start the image. To check locally:
+
+```bash
+gofmt -l .
+go vet ./...
+go test -race ./...
+docker build -t huawei-b525-exporter .
+```
+
+A release is a tag such as `v1.0.2` on `main`. Its workflow publishes the image.
+
+## License
+
+[GPL-3.0](LICENSE)
