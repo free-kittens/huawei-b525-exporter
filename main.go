@@ -76,8 +76,10 @@ type exporter struct {
 }
 
 const namespace = "huawei_b525"
-const routerDeviceSignalURL = "http://192.168.0.1/api/device/signal"
-const routerMonitoringTrafficStatisticsURL = "http://192.168.0.1/api/monitoring/traffic-statistics"
+
+// Paths on the router; fetch puts ROUTER_URL in front of them.
+const signalPath = "/api/device/signal"
+const trafficPath = "/api/monitoring/traffic-statistics"
 
 var valueRegex = regexp.MustCompile(`[-+]?\d*\.?\d+`)
 
@@ -134,7 +136,7 @@ func (e *exporter) Collect(ch chan<- prometheus.Metric) {
 }
 
 func (e *exporter) collectSignal(ch chan<- prometheus.Metric) error {
-	body, err := e.fetch(routerDeviceSignalURL)
+	body, err := e.fetch(signalPath)
 	if err != nil {
 		return err
 	}
@@ -189,7 +191,7 @@ func (e *exporter) collectSignal(ch chan<- prometheus.Metric) error {
 }
 
 func (e *exporter) collectTraffic(ch chan<- prometheus.Metric) error {
-	body, err := e.fetch(routerMonitoringTrafficStatisticsURL)
+	body, err := e.fetch(trafficPath)
 	if err != nil {
 		return err
 	}
