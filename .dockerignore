@@ -4,3 +4,6 @@
 sample.xml
 sample2.xml
 response.xml
+.env
+.env.*
+huawei-b525-exporter
