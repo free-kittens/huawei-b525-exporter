@@ -64,7 +64,7 @@ calls, so keep `SCRAPE_TIMEOUT` well below half of Prometheus's
 ## Running it
 
 Images are published to `ghcr.io/free-kittens/huawei-b525-exporter`. Each
-release has its own tag, such as `1.0.1`, and `latest` follows the newest.
+release has its own tag, such as `1.1.0`, and `latest` follows the newest.
 From version 1.1.0 they run on `linux/amd64` (regular PCs and servers) and
 `linux/arm64`, such as a Raspberry Pi with a 64-bit OS. Older versions are
 `linux/arm64` only.
@@ -74,7 +74,7 @@ With Docker Compose:
 ```yaml
 services:
   huawei-b525-exporter:
-    image: ghcr.io/free-kittens/huawei-b525-exporter:1.0.1
+    image: ghcr.io/free-kittens/huawei-b525-exporter:1.1.0
     container_name: huawei-b525-exporter
     ports:
       - "9101:9101"
@@ -88,7 +88,7 @@ Or with plain Docker:
 ```bash
 docker run -d --name huawei-b525-exporter -p 9101:9101 \
   -e ROUTER_URL=http://192.168.0.1 \
-  ghcr.io/free-kittens/huawei-b525-exporter:1.0.1
+  ghcr.io/free-kittens/huawei-b525-exporter:1.1.0
 ```
 
 Then check `http://<host>:9101/metrics`. `/healthz` answers 200 as long as the
