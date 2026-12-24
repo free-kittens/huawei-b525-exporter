@@ -1,0 +1,31 @@
+# Changelog
+
+Images are published to `ghcr.io/free-kittens/huawei-b525-exporter` for
+`linux/arm64`, tagged with the version and `latest`.
+
+## 1.0.2 (2026-12-23)
+
+- Fixed: `ROUTER_URL` was ignored and every request went to
+  `http://192.168.0.1`. Both API paths are now requested from `ROUTER_URL`,
+  so a router on another address works. A test with a fake router checks it.
+- The README now covers the metrics, the settings, running the image and
+  the known limits.
+
+## 1.0.1 (2026-12-23)
+
+No changes to the metrics.
+
+- Built with Go 1.27 (`golang:1.27-alpine`), up from 1.24. `go.mod` now
+  needs Go 1.26.
+- `prometheus/client_golang` 1.25.0, up from 1.21.1.
+- The compiled binary is no longer in the repository.
+- CI runs gofmt, go vet, `go test -race` and `go mod tidy` on every pull
+  request, and builds the image. Actions are pinned to commit SHAs and
+  Dependabot keeps Go modules, the base image and actions up to date.
+- Added a security policy (`SECURITY.md`).
+
+## 1.0.0 (2026-12-23)
+
+The first published image. The exporter itself is the one written in July
+2026: it reads the signal and traffic statistics from the router's API and
+serves them on `/metrics` (port 9101).
