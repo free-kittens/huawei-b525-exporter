@@ -63,9 +63,11 @@ calls, so keep `SCRAPE_TIMEOUT` well below half of Prometheus's
 
 ## Running it
 
-Images for `linux/arm64`, such as a Raspberry Pi with a 64-bit OS, are
-published to `ghcr.io/free-kittens/huawei-b525-exporter`. Each release has its
-own tag, such as `1.0.1`, and `latest` follows the newest.
+Images are published to `ghcr.io/free-kittens/huawei-b525-exporter`. Each
+release has its own tag, such as `1.0.1`, and `latest` follows the newest.
+From version 1.1.0 they run on `linux/amd64` (regular PCs and servers) and
+`linux/arm64`, such as a Raspberry Pi with a 64-bit OS. Older versions are
+`linux/arm64` only.
 
 With Docker Compose:
 
@@ -104,6 +106,17 @@ scrape_configs:
 If Prometheus runs in Docker on the same host, use the host's address rather
 than `localhost`.
 
+### Checking an image
+
+From version 1.1.0 each image has a signed build provenance attestation, which
+shows that it was built by this repository's workflow from a tagged commit.
+With the [GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify oci://ghcr.io/free-kittens/huawei-b525-exporter:1.1.0 \
+  --repo free-kittens/huawei-b525-exporter
+```
+
 ## Known limits
 
 - **The info metric says where you are.** `cell_id`, `enodeb_id` and `plmn`
@@ -115,7 +128,6 @@ than `localhost`.
   `huawei_b525_router_info`.
 - **4G only.** The B525 has no 5G, and values the API has for older networks,
   such as `rscp` and `ecio`, are read but not exposed.
-- **ARM only.** There's no image for regular PCs (`amd64`) yet.
 
 ## Development
 
