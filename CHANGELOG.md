@@ -1,7 +1,15 @@
 # Changelog
 
-Images are published to `ghcr.io/free-kittens/huawei-b525-exporter` for
-`linux/arm64`, tagged with the version and `latest`.
+Images are published to `ghcr.io/free-kittens/huawei-b525-exporter`, tagged
+with the version and `latest`. From 1.1.0 they are for `linux/amd64` and
+`linux/arm64`; earlier versions are `linux/arm64` only.
+
+## Unreleased
+
+- Added: images for `linux/amd64` as well as `linux/arm64`. Pull requests
+  build and test the image on both.
+- Added: each published image has a signed build provenance attestation.
+  Check it with `gh attestation verify`, as the README shows.
 
 ## 1.0.2 (2026-12-23)
 
