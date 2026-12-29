@@ -1,3 +1,40 @@
+```ansi
+
+              [0;35m╲  ╲  [0m[0;34m────════[0m[0;35m░▒▓[0m[0;34m██████████████████████████████████[0m[0;35m▓▒░[0m[0;34m════────[0m[0;35m  ╱  ╱[0m
+                            [0;34m╲ ╲[0m      [0;35m▁▂▃▅▇[0m   [1;35m=^.^=[0m   [0;35m▇▅▃▂▁[0m      [0;34m╱ ╱[0m
+
+                          [1;37m███████[0m     [1;37m█████████[0m    [1;37m███████[0m    [1;37m█████████[0m
+                         [1;37m██[0m[0;34m▒▒▒▒[0m[1;37m██[0m[0;34m▒▒[0m  [1;37m██[0m[0;34m▒▒▒▒▒▒▒▒▒▒[0m[1;37m██[0m [0;34m▒▒▒▒[0m[1;37m██[0m[0;34m▒▒[0m [1;37m██[0m[0;34m▒▒▒▒▒▒▒▒▒▒[0m
+                        [1;35m████████[0m[0;34m▒▒▒[0m [1;35m████████[0m      [0;34m▒▒▒[0m[1;35m███[0m [0;34m▒▒▒[0m[1;35m████████[0m
+                       [1;35m██[0m[0;34m▒▒▒▒▒[0m[1;35m██[0m[0;34m▒▒[0m   [0;34m▒▒▒▒▒[0m[1;35m██[0m[0;34m▒▒[0m    [1;35m███[0m [0;34m▒▒▒▒[0m   [0;34m▒▒▒▒▒[0m[1;35m██[0m[0;34m▒▒[0m
+                      [0;35m██[0m[0;34m▒▒▒[0m  [0;35m██[0m[0;34m▒▒▒[0m[0;35m██[0m     [0;35m██[0m[0;34m▒▒▒[0m [0;35m███[0m [0;34m▒▒▒▒[0m   [0;35m██[0m     [0;35m██[0m[0;34m▒▒▒[0m
+                     [0;35m████████[0m [0;34m▒▒▒[0m [0;35m███████[0m [0;34m▒▒▒[0m[0;35m█████████[0m    [0;35m███████[0m [0;34m▒▒▒[0m
+                      [0;34m▒▒▒▒▒▒▒▒▒[0m    [0;34m▒▒▒▒▒▒▒▒[0m   [0;34m▒▒▒▒▒▒▒▒▒▒[0m   [0;34m▒▒▒▒▒▒▒▒[0m
+                       [1;35m▌[0m              [1;35m▌[0m          [1;35m▘[0m          [1;35m▌[0m
+                       [1;35m▘[0m              [1;35m▌[0m                     [1;35m▘[0m
+                                      [1;35m▘[0m
+
+                            [0;34m╱ ╱[0m      [0;35m▁▂▃▅▇[0m   [1;35m=^.^=[0m   [0;35m▇▅▃▂▁[0m      [0;34m╲ ╲[0m
+               [0;34m────════[0m[0;35m▓▒░[0m   [1;37mhuawei lte[0m[0;35m  ┼  [0m[1;37mprometheus[0m[0;35m  ┼  [0m[1;37mgrafana[0m   [0;35m░▒▓[0m[0;34m════────[0m
+
+[0;34m════════════════════════════════════════════════════════════════════════════════════════════════[0m
+  [2;37mROUTER  :[0m [1;37mhuawei b525s-23a[0m            [2;37mPORT    :[0m [0;35m:9101/metrics[0m
+  [2;37mARCH    :[0m [1;37mamd64 / arm64[0m               [2;37mIMAGE   :[0m [0;35mghcr.io/free-kittens/huawei-b525-exporter[0m
+[0;34m══[0m[0;35m[ [0m[1;35mMETRICS[0m[0;35m ][0m[0;34m═══════════════════════════════════════════════════════════════════════════════════[0m
+  [1;35mhuawei_b525_signal_value              [0m[0;37mrsrp, rsrq, sinr, band, cell, tx power, mcs[0m
+  [1;35mhuawei_b525_traffic_value             [0m[0;37mrates, bytes up and down, connect time[0m
+  [1;35mhuawei_b525_router_info               [0m[0;37mcell, enodeb, band, plmn and mode as labels[0m
+  [1;35mhuawei_b525_exporter_scrape_error     [0m[0;37m1 when the router couldn't be read[0m
+[0;34m══[0m[0;35m[ [0m[1;35mACCOUNTABLE[0m[0;35m ][0m[0;34m═══════════════════════════════════════════════════════════════════════════════[0m
+
+  [1;37mthe ai helps[0m[0;35m  ┼  [0m[1;37ma person reads the diff[0m[0;35m  ┼  [0m[1;37ma person merges[0m
+
+[0;34m────────────────────────────────────────────────────────────────────────────────────────────────[0m
+[2;37m  huawei-b525-exporter.nfo                                         free-kittens // purr // eof  [0m
+```
+
+[![test](https://img.shields.io/github/actions/workflow/status/free-kittens/huawei-b525-exporter/test.yml?branch=main&label=test&style=flat-square&color=b048b5)](https://github.com/free-kittens/huawei-b525-exporter/actions/workflows/test.yml) [![image](https://img.shields.io/github/actions/workflow/status/free-kittens/huawei-b525-exporter/image.yml?label=image&style=flat-square&color=b048b5)](https://github.com/free-kittens/huawei-b525-exporter/actions/workflows/image.yml) [![commits](https://img.shields.io/github/actions/workflow/status/free-kittens/huawei-b525-exporter/commits.yml?label=commits&style=flat-square&color=b048b5)](https://github.com/free-kittens/huawei-b525-exporter/actions/workflows/commits.yml) [![release](https://img.shields.io/github/v/release/free-kittens/huawei-b525-exporter?display_name=tag&sort=semver&label=release&style=flat-square&color=b048b5)](https://github.com/free-kittens/huawei-b525-exporter/releases) [![go](https://img.shields.io/github/go-mod/go-version/free-kittens/huawei-b525-exporter?style=flat-square&color=3b4cc0)](go.mod) [![ghcr.io](https://img.shields.io/badge/ghcr.io-amd64%20%7C%20arm64-3b4cc0?style=flat-square)](https://github.com/free-kittens/huawei-b525-exporter/pkgs/container/huawei-b525-exporter) [![license](https://img.shields.io/github/license/free-kittens/huawei-b525-exporter?style=flat-square&color=3b4cc0)](LICENSE) [![engineering baseline](https://img.shields.io/badge/engineering-baseline-3b4cc0?style=flat-square)](https://github.com/free-kittens/engineering-baseline) [![conventional commits](https://img.shields.io/badge/conventional%20commits-1.0.0-3b4cc0?style=flat-square)](https://www.conventionalcommits.org)
+
 # Huawei B525 Prometheus exporter
 
 Reads signal and traffic values from a Huawei B525 4G router and exposes them as
@@ -145,8 +182,14 @@ build and start the image. To check locally:
 gofmt -l .
 go vet ./...
 go test -race ./...
+python3 scripts/banner.py --check   # the banner at the top of this README
 docker build -t huawei-b525-exporter .
 ```
+
+The banner is made by `scripts/banner.py`: change the script, not the
+banner, and run it. [AGENTS.md](AGENTS.md) has the conventions for AI
+assistants, and [BASELINE.md](BASELINE.md) where the repo stands against the
+[engineering baseline](https://github.com/free-kittens/engineering-baseline).
 
 A release is a tag such as `v1.0.2` on `main`. Its workflow publishes the image.
 

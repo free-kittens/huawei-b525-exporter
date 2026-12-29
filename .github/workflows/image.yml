@@ -1,7 +1,8 @@
 # Builds the linux/arm64 and linux/amd64 images and checks, on a runner of each
 # kind, that each serves /metrics.
-# Pull requests only build and test. Pushing a version tag also publishes both
-# in one image with a signed build provenance attestation:
+# Pull requests only build and test. Pushing a version tag on main also
+# publishes both in one image with an SBOM and a signed build provenance
+# attestation:
 #
 #   git tag v1.0.0 && git push origin v1.0.0
 #   -> ghcr.io/<owner>/<repo>:1.0.0 (and :latest)
@@ -91,7 +92,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # to check that the tag is on main
           persist-credentials: false
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main. Tag a commit on main."
+            exit 1
+          fi
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
