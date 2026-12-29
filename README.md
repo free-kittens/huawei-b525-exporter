@@ -143,6 +143,35 @@ scrape_configs:
 If Prometheus runs in Docker on the same host, use the host's address rather
 than `localhost`.
 
+### Grafana
+
+[grafana/huawei-b525.json](grafana/huawei-b525.json) is an example
+dashboard: the signal values now and over time, transmit power and MCS,
+throughput, data per day for keeping an eye on a data cap, and which bands
+and cells the router used. Import it under **Dashboards > New > Import**, or
+put it in a dashboard provisioning folder. It asks for a Prometheus data
+source, and has an **Exporter** menu if you run more than one.
+
+The colours on the signal panels follow the usual LTE limits:
+
+| | Green | Yellow | Orange | Red |
+| --- | --- | --- | --- | --- |
+| RSRP | -80 dBm or more | -90 to -80 dBm | -100 to -90 dBm | below -100 dBm |
+| RSRQ | -10 dB or more | -15 to -10 dB | -20 to -15 dB | below -20 dB |
+| SINR | 20 dB or more | 13 to 20 dB | 0 to 13 dB | below 0 dB |
+| RSSI | -65 dBm or more | -75 to -65 dBm | -85 to -75 dBm | below -85 dBm |
+
+### Alerts
+
+[prometheus/huawei-b525-alerts.yml](prometheus/huawei-b525-alerts.yml) has
+three alert rules: the exporter can't be scraped (or is missing from
+Prometheus altogether), it can't read the router, and the signal has been
+weak for half an hour. Add the file to `rule_files` in Prometheus, or import
+it in Grafana under **Alerting > Alert rules > Import**. The rules expect the
+scrape job to be called `huawei_b525`, as above. They're tested with
+`promtool test rules`; see
+[huawei-b525-alerts.test.yml](prometheus/huawei-b525-alerts.test.yml).
+
 ### Checking an image
 
 From version 1.1.0 each image has a signed build provenance attestation, which
@@ -183,6 +212,8 @@ gofmt -l .
 go vet ./...
 go test -race ./...
 python3 scripts/banner.py --check   # the banner at the top of this README
+docker run --rm -v "$PWD/prometheus:/src:ro" --entrypoint promtool \
+  prom/prometheus:v3.17.0 test rules /src/huawei-b525-alerts.test.yml
 docker build -t huawei-b525-exporter .
 ```
 

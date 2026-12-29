@@ -28,3 +28,20 @@ jobs:
         run: go mod tidy -diff
       - name: README banner is up to date
         run: python3 scripts/banner.py --check
+
+  monitoring:
+    name: Dashboard and alert rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROMETHEUS: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The dashboard is valid JSON
+        run: jq -e '.panels | length > 0' grafana/huawei-b525.json
+      - name: Check and test the alert rules
+        run: |
+          docker run --rm -v "$PWD/prometheus:/src:ro" --entrypoint promtool "$PROMETHEUS" check rules /src/huawei-b525-alerts.yml
+          docker run --rm -v "$PWD/prometheus:/src:ro" --entrypoint promtool "$PROMETHEUS" test rules /src/huawei-b525-alerts.test.yml
