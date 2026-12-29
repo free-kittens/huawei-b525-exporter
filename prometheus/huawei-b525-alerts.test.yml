@@ -1,0 +1,92 @@
+# Tests huawei-b525-alerts.yml:
+#   docker run --rm -v "$PWD/prometheus:/src:ro" --entrypoint promtool \
+#     prom/prometheus:v3.17.0 test rules /src/huawei-b525-alerts.test.yml
+rule_files: [huawei-b525-alerts.yml]
+evaluation_interval: 1m
+
+tests:
+  - name: a healthy exporter and router stay quiet
+    interval: 1m
+    input_series:
+      - series: up{job="huawei_b525", instance="pi:9101"}
+        values: 1x60
+      - series: huawei_b525_exporter_scrape_error{job="huawei_b525", instance="pi:9101"}
+        values: 0x60
+      - series: huawei_b525_signal_value{job="huawei_b525", instance="pi:9101", metric="rsrp_dbm"}
+        values: -95x60
+    alert_rule_test:
+      - {alertname: HuaweiB525ExporterDown, eval_time: 1h}
+      - {alertname: HuaweiB525RouterUnreachable, eval_time: 1h}
+      - {alertname: HuaweiB525WeakSignal, eval_time: 1h}
+
+  - name: an exporter that stops answering alerts after 5 minutes
+    interval: 1m
+    input_series:
+      - series: up{job="huawei_b525", instance="pi:9101"}
+        values: 1 1 0x10
+    alert_rule_test:
+      - {alertname: HuaweiB525ExporterDown, eval_time: 5m}
+      - eval_time: 8m
+        alertname: HuaweiB525ExporterDown
+        exp_alerts:
+          - exp_labels: {severity: warning, job: huawei_b525, instance: "pi:9101"}
+            exp_annotations:
+              summary: The Huawei B525 exporter can't be scraped
+              description: >-
+                Prometheus hasn't been able to scrape the exporter for 5 minutes,
+                or has no target for it. Check that the container is running and
+                that /healthz answers on port 9101.
+
+  - name: no target at all alerts
+    interval: 1m
+    input_series:
+      - series: up{job="node"}
+        values: 1x10
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: HuaweiB525ExporterDown
+        exp_alerts:
+          - exp_labels: {severity: warning, job: huawei_b525}
+            exp_annotations:
+              summary: The Huawei B525 exporter can't be scraped
+              description: >-
+                Prometheus hasn't been able to scrape the exporter for 5 minutes,
+                or has no target for it. Check that the container is running and
+                that /healthz answers on port 9101.
+
+  - name: a router that can't be read alerts, a single failed scrape doesn't
+    interval: 1m
+    input_series:
+      - series: huawei_b525_exporter_scrape_error{job="huawei_b525", instance="pi:9101"}
+        values: 0 1 0 0 1 1 1 1 1 1 1 1
+    alert_rule_test:
+      - {alertname: HuaweiB525RouterUnreachable, eval_time: 3m}
+      - eval_time: 10m
+        alertname: HuaweiB525RouterUnreachable
+        exp_alerts:
+          - exp_labels: {severity: warning, instance: "pi:9101"}
+            exp_annotations:
+              summary: "pi:9101 can't read the router"
+              description: >-
+                The exporter runs but its calls to the router's API have failed
+                for 5 minutes. Check that the router is up, that ROUTER_URL points
+                to it, and the exporter's log.
+
+  - name: a weak signal alerts after 30 minutes
+    interval: 1m
+    input_series:
+      - series: huawei_b525_signal_value{job="huawei_b525", instance="pi:9101", metric="rsrp_dbm"}
+        values: -95x10 -115x90
+    alert_rule_test:
+      - {alertname: HuaweiB525WeakSignal, eval_time: 40m}
+      - eval_time: 90m
+        alertname: HuaweiB525WeakSignal
+        exp_alerts:
+          - exp_labels: {severity: info, job: huawei_b525, instance: "pi:9101", metric: rsrp_dbm}
+            exp_annotations:
+              summary: "pi:9101 has a weak signal: RSRP -115 dBm"
+              description: >-
+                The average RSRP has been below -110 dBm for 30 minutes. The
+                router may have moved to another cell or band: the Huawei B525
+                dashboard's Cell row shows which. Moving or pointing the router,
+                or an outdoor antenna, usually helps.

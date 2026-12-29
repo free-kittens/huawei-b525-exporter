@@ -13,6 +13,12 @@ with the version and `latest`. From 1.1.0 they are for `linux/amd64` and
 
 ### Added
 
+- An example Grafana dashboard, `grafana/huawei-b525.json`: signal now and
+  over time, transmit power and MCS, throughput, data per day and the cells
+  the router used.
+- Prometheus alert rules, `prometheus/huawei-b525-alerts.yml`, for an
+  exporter that can't be scraped, a router that can't be read and a weak
+  signal, with promtool tests that CI runs.
 - Each published image carries an SPDX SBOM listing what is inside it.
   See it with `docker buildx imagetools inspect ghcr.io/free-kittens/huawei-b525-exporter:<version> --format "{{ json .SBOM }}"`.
 

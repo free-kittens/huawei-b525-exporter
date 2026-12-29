@@ -1,0 +1,49 @@
+# Alert rules for huawei-b525-exporter, in Prometheus rule format. Load them
+# into Prometheus (rule_files) or Grafana (Alerting > Alert rules > Import).
+# Test them with promtool: huawei-b525-alerts.test.yml.
+#
+# They assume the scrape job is called huawei_b525, as in the README. Change
+# job="huawei_b525" if yours isn't.
+groups:
+  - name: huawei-b525
+    rules:
+      # Silence looks the same as health, so an exporter that's gone from
+      # Prometheus alerts too.
+      - alert: HuaweiB525ExporterDown
+        expr: up{job="huawei_b525"} == 0 or absent(up{job="huawei_b525"})
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: The Huawei B525 exporter can't be scraped
+          description: >-
+            Prometheus hasn't been able to scrape the exporter for 5 minutes,
+            or has no target for it. Check that the container is running and
+            that /healthz answers on port 9101.
+
+      - alert: HuaweiB525RouterUnreachable
+        expr: max by (instance) (huawei_b525_exporter_scrape_error{job="huawei_b525"}) == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} can't read the router"
+          description: >-
+            The exporter runs but its calls to the router's API have failed
+            for 5 minutes. Check that the router is up, that ROUTER_URL points
+            to it, and the exporter's log.
+
+      # Below -110 dBm, LTE usually still connects but is slow and drops.
+      - alert: HuaweiB525WeakSignal
+        expr: >-
+          avg_over_time(huawei_b525_signal_value{job="huawei_b525", metric="rsrp_dbm"}[15m]) < -110
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "{{ $labels.instance }} has a weak signal: RSRP {{ $value | printf \"%.0f\" }} dBm"
+          description: >-
+            The average RSRP has been below -110 dBm for 30 minutes. The
+            router may have moved to another cell or band: the Huawei B525
+            dashboard's Cell row shows which. Moving or pointing the router,
+            or an outdoor antenna, usually helps.
